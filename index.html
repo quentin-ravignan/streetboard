@@ -435,7 +435,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
   function cardPos(i){var row=i<3?0:1,col=row?i-3:i,x0=(LW-(3*66+2*10))/2;return{x:x0+col*76,y:58+row*72,w:66,h:64}}
   function moveSel(slot,d){var i=sel[slot];if(d==='L')i=(i+ROSTER.length-1)%ROSTER.length;else if(d==='R')i=(i+1)%ROSTER.length;else if(d==='D')i=i<3?i+3:i;else if(d==='U')i=i>=3?i-3:i;sel[slot]=i;sfx('move')}
   // sponsor (gives the tee) then board (ridden when moving), Street Fighter style
-  var SPONS=[{n:'SHIMEBOARD',c:'#d63507',t:'#ffffff'},{n:'UNCLAIMED',c:'#2fbf6a',t:'#111111'},{n:'DUCTIL',c:'#2a4f8f',t:'#f6c94a'},{n:'DISASTER',c:'#6a52c4',t:'#ffffff'}];
+  var SPONS=[{n:'SHIMEBOARD',c:'#ff5fae',t:'#ffffff'},{n:'UNCLAIMED',c:'#2a6fdb',t:'#ffffff'},{n:'DUCTIL',c:'#f6c518',t:'#111111'},{n:'DISASTER',c:'#d61f26',t:'#ffffff'}];
   var BOARDS=[{n:'DIMENSION',c:'#3ddcf0',c2:'#111111'},{n:'ANDERSON',c:'#c8a060',c2:'#5a3a22'},{n:'GASPACHO',c:'#d63507',c2:'#3fd17a'},{n:'DRAGAN',c:'#1f4fd8',c2:'#ffffff'}];
   var gear=[{s:0,b:0},{s:1,b:1}],gstep=0,gconf=[false,false],LOOK=[null,null],LKEY=['',''];
   function look(i){var ci=FX[i].ci,g=gear[i],k=ci+'/'+g.s+'/'+g.b;if(LKEY[i]!==k){var R=ROSTER[ci],P=SPONS[g.s],B=BOARDS[g.b],o={};for(var q in R)o[q]=R[q];
