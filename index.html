@@ -625,6 +625,45 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
     ST.ep.forEach(function(p){p.x+=p.vx*dt;p.r+=dt*(p.k==='board'?6:10);for(var i=0;i<n;i++){var f=FX[i];if(!p.dead&&!ST.out[i]&&f.st!=='down'&&Math.abs(f.z-p.z)<12&&Math.abs(f.x-p.x)<14){p.dead=true;if(p.k==='beer'){spark(p.x-ST.cam,BASE+p.z+p.y,'#fff3c4',14);sfx('glass')}hitPlayer(f,9,p.vx>0?1:-1)}}});
     ST.ep=ST.ep.filter(function(p){return!p.dead&&p.x>ST.cam-40&&p.x<ST.cam+LW+40})}
 
+  // ---------- fun facts : vraie histoire du streetboard (source : Wikipedia « Snakeboard »), racontée sans aucun sérieux
+  var FACTS=[
+    "1989, Afrique du Sud : James Fisher, Simon King et Oliver Macleod-Smith inventent le snakeboard. Trois potes, zero business plan, beaucoup de genoux ecorches.",
+    "Le tout premier proto : deux planches carrees, un roller coupe en deux et un tuyau de plomberie. Le streetboard est ne au rayon sanitaire.",
+    "Sur le brevet, son nom officiel etait 'Pivoting Skateboard'. Heureusement que quelqu'un a trouve 'snakeboard' avant la sortie.",
+    "Les premieres planches de serie etaient en Zytel ST801, un plastique nylon. Ca sonne comme un droide de Star Wars, mais ca roule.",
+    "Pas besoin de savoir faire un ollie pour commencer. Le streetboard : le seul sport ou on progresse avant meme d'avoir compris quoi que ce soit.",
+    "La marque 'Snakeboard' a expire en 2002. Tout le monde s'est mis a dire 'streetboard'. Morale : renouvelez vos marques deposees.",
+    "Autres noms envisages : pivotboard, pivotskate, swingboard. Le comite du bon gout a vote streetboard, et on l'en remercie.",
+    "En 1994, des chercheurs de Caltech ont publie un article sur le snakeboard : 'locomotion non holonome'. Traduction : ca avance en se tortillant.",
+    "Brevet australien AU626705B2, delivre le 6 aout 1992. Oui, on a lu le brevet. Non, on n'a pas de vie sociale.",
+    "Fin des annees 90, un fabricant de jouets anglais sort le 'Sydewynder' : plus de 50 000 vendus en Europe. Les rotules britanniques s'en souviennent.",
+    "Le New York Times parlait deja du snakeboard en fevrier 1992. Le streetboard a eu sa presse avant d'avoir des freins (il n'en a toujours pas).",
+    "Les inventeurs ont cote Snakeboard International a la Bourse de Londres. Du tuyau de plomberie a la City en quelques annees : respect.",
+    "Aux USA, la planche etait distribuee par Snakeboard USA, et le mot 'snakeboarding' a colle plus vite qu'un chewing-gum sur un trottoir.",
+    "Les modeles de l'epoque s'appelaient Viper, Competition, Loadie, Stiffy... et Spluge. Personne n'a jamais ose demander pour Spluge.",
+    "Les derniers brevets ont expire en 2011 : depuis, n'importe qui peut fabriquer un streetboard. Meme ton oncle. Surtout ton oncle.",
+    "Beaucoup de riders ont remplace les straps par des toe-hooks : on peut enfin quitter la planche AVANT d'embrasser le bitume.",
+    "Un streetboarder peut tourner et faire des saltos plus haut et plus loin qu'un skateur. Les skateurs preferent ne pas en parler.",
+    "Leur premiere boite s'appelait Skatex International. Un nom tellement 1989 qu'il devrait porter un walkman et une banane fluo.",
+    "Le streetboard avance sans poser un pied par terre, juste en tordant hanches et epaules. Comme danser a un mariage, mais en descente.",
+    "Le snakeboard a fini rachete par MV Sports, qui a arrete de le fabriquer. Heureusement, les riders, eux, n'ont jamais arrete."];
+  var FF={deck:[],cur:'',st:'',t0:0,next:6};
+  function factPick(){if(!FF.deck.length){FF.deck=FACTS.slice();for(var i=FF.deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),q=FF.deck[i];FF.deck[i]=FF.deck[j];FF.deck[j]=q}}FF.cur=FF.deck.pop()}
+  function factWrap(s,size,w){c.font=size+'px '+PX;var out=[],line='';s.split(' ').forEach(function(wd){var tr=line?line+' '+wd:wd;if(line&&c.measureText(tr).width>w){out.push(line);line=wd}else line=tr});if(line)out.push(line);return out}
+  // shown on the game-over screen, and every ~25 s for 10 s during a fight or a story level (never on top of a big announcement)
+  function drawFact(){var now=performance.now()/1000,play=state==='story'||state==='fight',scr=state==='over',busy=play&&(ann||annSub);
+    if(state!==FF.st){FF.st=state;if(scr){factPick();FF.t0=now}else if(play){FF.t0=0;FF.next=now+6}}
+    if(play&&!FF.t0&&now>=FF.next){if(busy)FF.next=now+1;else{factPick();FF.t0=now}}
+    if(!FF.t0||!FF.cur)return;var age=now-FF.t0;
+    if(play&&(age>10||busy)){FF.t0=0;FF.next=now+16+Math.random()*8;return}if(!play&&!scr){FF.t0=0;return}
+    var sz=6,lines=factWrap(FF.cur.normalize('NFD').replace(/[\u0300-\u036f]/g,''),sz,LW-60),h=16+lines.length*9,y0=scr?178:GAME==='story'?44:56,
+      k=play?Math.min(1,age*4,(10-age)*4):Math.min(1,age*4),w=LW-36;
+    c.save();c.setTransform(SC,0,0,SC,0,0);c.globalAlpha=Math.max(0,k);c.translate(0,(1-k)*-8);
+    c.fillStyle='rgba(10,8,20,.82)';c.fillRect(18,y0,w,h);c.fillStyle=K.amber;c.fillRect(18,y0,3,h);c.fillRect(18,y0,w,1);c.fillRect(18,y0+h-1,w,1);
+    text('FUN FACT STREETBOARD',30,y0+9,6,K.amber,'left','#000');
+    lines.forEach(function(l,i){text(l,30,y0+19+i*9,sz,K.cream,'left','#000')});
+    c.restore()}
+
   // ---------- flow
   function announce(a,b,dur){ann=a;annSub=b||'';annT=dur}
   function say(s,dur){if(state==='fight'||state==='story'){annSub=s;annT=Math.max(annT,dur);if(!ann)ann=' '}}
@@ -1033,7 +1072,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
   function loop(now){var dt=Math.min((now-(last||now))/1000,1/30);last=now;
     if(MODE===3&&NET.role==='guest'){t+=dt;stT+=dt;shake=Math.max(0,shake-dt)}else update(dt);
     if(GAME==='story'&&ST&&!(MODE===3&&NET.role==='guest'))ST.en.forEach(function(e){e.pose=e.st==='down'?'ko':e.st==='hit'?'hit':e.st==='atk'?(e.t<.5?VIL[e.ty].apose||'p':'idle'):e.st==='throw'?'s':e.walk?'walk':'idle'});
-    render();requestAnimationFrame(loop)}
+    render();drawFact();requestAnimationFrame(loop)}
   (document.fonts&&document.fonts.load?document.fonts.load('10px "Press Start 2P"'):Promise.resolve()).then(function(){drawBG();requestAnimationFrame(loop)},function(){requestAnimationFrame(loop)});
 })();
 </script>
