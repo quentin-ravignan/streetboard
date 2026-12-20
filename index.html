@@ -58,6 +58,14 @@ kbd{font-family:var(--pixel);font-size:.6rem;background:#000;border:1px solid va
 .sec-title{font-family:var(--pixel);font-size:.9rem;color:var(--amber);margin:30px 0 0}
 @media (max-width:420px){.pad .dir{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,50px)}.pad button{height:50px}.pad .act{grid-template-columns:repeat(3,52px);gap:6px}.pad .act button{height:52px;font-size:.5rem}}
 .touch .help .card:nth-child(-n+2){display:none}
+.wa{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:92%;padding:clamp(10px,2vw,18px) clamp(14px,3vw,28px);border-radius:14px;background:#25d366;color:#062b14;border:4px solid #fff;box-shadow:0 0 0 4px #062b14,0 6px 0 4px #062b14;font-family:var(--pixel);font-size:clamp(.6rem,2.1vw,1.1rem);line-height:1.5;text-align:left;text-decoration:none;animation:wa-pop .35s ease-out,wa-pulse 1.4s ease-in-out .35s infinite;z-index:2}
+.wa[hidden]{display:none}
+.wa:hover,.wa:focus-visible{background:#3ae07a;outline:none}
+.wa svg{flex:none;width:clamp(26px,5vw,48px);height:auto}
+.wa small{display:block;font-size:.62em;opacity:.85}
+@keyframes wa-pop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes wa-pulse{50%{transform:translateX(-50%) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.wa{animation:none}}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 30px;border-top:1px solid var(--line)}
 </style>
 </head>
@@ -78,7 +86,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
     <button type="button" data-m="3" aria-pressed="false">Duo en ligne</button>
     <button type="button" class="btn" id="mute" aria-pressed="false">🔊 Son</button>
   </div>
-  <div class="screen"><canvas id="cv" width="1440" height="810" tabindex="0" aria-label="Streetboard Shit Show, jeu de combat arcade. Choisis un rider puis bats-toi : déplacements, coup de poing, saut avec coup de planche et coup spécial."></canvas></div>
+  <div class="screen"><canvas id="cv" width="1440" height="810" tabindex="0" aria-label="Streetboard Shit Show, jeu de combat arcade. Choisis un rider puis bats-toi : déplacements, coup de poing, saut avec coup de planche et coup spécial."></canvas>
+    <a class="wa" id="wa" href="https://chat.whatsapp.com/D8rhyfdYwJDGSwKuUsqc7X" target="_blank" rel="noopener" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3z"/><path fill="#25d366" d="M16 5.3a10.7 10.7 0 0 0-9.1 16.3l.3.4-1.1 3.9 4-1 .4.2A10.7 10.7 0 1 0 16 5.3z"/><path fill="#fff" d="M12.2 9.8c-.3-.6-.6-.6-.9-.6h-.7c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.4 3.6 1.5 3.9c.2.2 2.6 4.2 6.5 5.7 3.2 1.3 3.9 1 4.6.9.7-.1 2.3-.9 2.6-1.8.3-.9.3-1.7.2-1.8-.1-.2-.4-.3-.8-.5l-2.6-1.3c-.4-.1-.6-.2-.9.2l-1.2 1.5c-.2.3-.4.3-.8.1-.4-.2-1.6-.6-3.1-1.9-1.1-1-1.9-2.3-2.1-2.7-.2-.4 0-.6.2-.8l.6-.7.4-.7c.1-.3 0-.5 0-.7l-1.2-2.9z"/></svg><span>REJOINS LE GROUPE WHATSAPP<small>de l'événement</small></span></a></div>
   <div class="pad" id="pad" aria-label="Manette tactile">
     <div class="dir">
       <span></span><button type="button" data-b="u" aria-label="Sauter">▲</button><span></span>
@@ -382,6 +391,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
   function F(f){return ROSTER[f.ci]}
   function nP(){return MODE===1?1:2}
   function resetRound(){FX.forEach(function(f,i){var w=f.wins;var n=mk(i);n.wins=w;FX[i]=n});projs=[];sparks=[];bolts=[];timer=ROUND_T;winner=-1}
+  var WA=document.getElementById('wa');
   function setState(s){state=s;stT=0}
 
   // ---------- input
@@ -939,6 +949,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
   function render(){c.setTransform(SC,0,0,SC,0,0);c.save();if(shake>0)c.translate((Math.random()-.5)*6,(Math.random()-.5)*4);
     if(state==='title')drawTitle();else if(state==='select')drawSelect();else if(state==='gear')drawGear();else if(state==='vs')drawVS();else if(state==='finale'&&ST)drawFinale();else if(GAME==='story'&&ST)drawStory();else drawGame();
     if(state==='over'&&stT>1.5&&Math.floor(t*2)%2)text(TOUCH?'TOUCHE POUR CONTINUER':'ENTREE POUR CONTINUER',LW/2,170,8,K.cream,'center','#000');
+    var waOn=(state==='over'&&stT>1.5)||(state==='finale'&&stT>9);if(WA.hidden===waOn)WA.hidden=!waOn;
     if(MODE===3&&NET.conn&&state==='select')text(NET.role==='guest'?'2P':'1P',LW/2,48,6,'#7ff0ec','center','#000');
     c.restore()}
 
