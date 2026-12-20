@@ -647,7 +647,18 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
     "Leur premiere boite s'appelait Skatex International. Un nom tellement 1989 qu'il devrait porter un walkman et une banane fluo.",
     "Le streetboard avance sans poser un pied par terre, juste en tordant hanches et epaules. Comme danser a un mariage, mais en descente.",
     "Le snakeboard a fini rachete par MV Sports, qui a arrete de le fabriquer. Heureusement, les riders, eux, n'ont jamais arrete."];
-  var FF={deck:[],cur:'',st:'',t0:0,next:6};
+  // les potins de la scène, affichés sous le titre « STREETBOARD SHIT #n »
+  var SHIT=[
+    "Savais-tu que Vianney n'est pas chauve ? C'est pour ressembler a Zidane. Ou a Akhenaton.",
+    "Saviez-vous que la Shimeboard team a explose a cause d'une histoire de cul ?",
+    "Savais-tu que C. fait dans son froc a chaque epreuve des words (alors qu'il pourrait defoncer tout le monde) ?",
+    "Savais-tu que F. a ete maque avec un pigeon pendant 2 ans ?",
+    "Savais-tu que E. a du partir en Australie car il avait une interdiction de proximite avec E. Borne ?",
+    "Savais-tu que G. a appris le chinois par peur d'une invasion ? (pas bete la guepe)",
+    "Savais-tu que T. a rejoint Disaster uniquement pour la banque de boards ?",
+    "Savais-tu que Strit le prodige est toujours GO au camping de Lacanau ?"];
+  FACTS=FACTS.map(function(f){return{h:'FUN FACT STREETBOARD',s:f}}).concat(SHIT.map(function(f,i){return{h:'STREETBOARD SHIT #'+(i+1),s:f}}));
+  var FF={deck:[],cur:null,st:'',t0:0,next:6};
   function factPick(){if(!FF.deck.length){FF.deck=FACTS.slice();for(var i=FF.deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),q=FF.deck[i];FF.deck[i]=FF.deck[j];FF.deck[j]=q}}FF.cur=FF.deck.pop()}
   function factWrap(s,size,w){c.font=size+'px '+PX;var out=[],line='';s.split(' ').forEach(function(wd){var tr=line?line+' '+wd:wd;if(line&&c.measureText(tr).width>w){out.push(line);line=wd}else line=tr});if(line)out.push(line);return out}
   // shown on the game-over screen, and every ~25 s for 10 s during a fight or a story level (never on top of a big announcement)
@@ -656,11 +667,11 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
     if(play&&!FF.t0&&now>=FF.next){if(busy)FF.next=now+1;else{factPick();FF.t0=now}}
     if(!FF.t0||!FF.cur)return;var age=now-FF.t0;
     if(play&&(age>10||busy)){FF.t0=0;FF.next=now+16+Math.random()*8;return}if(!play&&!scr){FF.t0=0;return}
-    var sz=6,lines=factWrap(FF.cur.normalize('NFD').replace(/[\u0300-\u036f]/g,''),sz,LW-60),h=16+lines.length*9,y0=scr?178:GAME==='story'?44:56,
+    var sz=6,lines=factWrap(FF.cur.s.normalize('NFD').replace(/[\u0300-\u036f]/g,''),sz,LW-60),h=16+lines.length*9,y0=scr?178:GAME==='story'?44:56,
       k=play?Math.min(1,age*4,(10-age)*4):Math.min(1,age*4),w=LW-36;
     c.save();c.setTransform(SC,0,0,SC,0,0);c.globalAlpha=Math.max(0,k);c.translate(0,(1-k)*-8);
     c.fillStyle='rgba(10,8,20,.82)';c.fillRect(18,y0,w,h);c.fillStyle=K.amber;c.fillRect(18,y0,3,h);c.fillRect(18,y0,w,1);c.fillRect(18,y0+h-1,w,1);
-    text('FUN FACT STREETBOARD',30,y0+9,6,K.amber,'left','#000');
+    text(FF.cur.h,30,y0+9,6,K.amber,'left','#000');
     lines.forEach(function(l,i){text(l,30,y0+19+i*9,sz,K.cream,'left','#000')});
     c.restore()}
 
