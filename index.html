@@ -611,7 +611,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
   function actOf(code){for(var m=0;m<2;m++){var M=MAP[m];for(var k in M)if(M[k].indexOf(code)>=0)return{m:m,k:k}}return null}
   function pushPress(slot,k){if(MODE===3&&NET.role==='guest'){send({t:'p',a:k});return}press[slot].push(k)}
   function heldGuest(){var r={l:0,r:0,u:0,d:0};MAP.forEach(function(m){['l','r','u','d'].forEach(function(k){m[k].forEach(function(code){if(keys[code])r[k]=1})})});['l','r','u','d'].forEach(function(k){if(touchK[k])r[k]=1});return r}
-  var lastSent='';function syncGuest(){if(!(MODE===3&&NET.role==='guest'))return;var h=heldGuest(),s=JSON.stringify(h);if(s!==lastSent){lastSent=s;send({t:'k',k:h})}}
+  var lastSent='',keyN=0;function syncGuest(){if(!(MODE===3&&NET.role==='guest'))return;var h=heldGuest(),s=JSON.stringify(h);if(s!==lastSent){lastSent=s;send({t:'k',k:h,n:++keyN})}}
   function onScreen(){var r=cv.getBoundingClientRect();return r.bottom>60&&r.top<innerHeight-60}
   window.addEventListener('keydown',function(e){
     if(/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
@@ -1279,17 +1279,17 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
   var muteBtn=document.getElementById('mute');muteBtn.addEventListener('click',function(){muted=!muted;audioUnlock();if(master)master.gain.value=muted?0:.45;muteBtn.textContent=muted?'🔇 Muet':'🔊 Son';stMute.textContent=muted?'🔇':'🔊';muteBtn.setAttribute('aria-pressed',String(muted))});
 
   // ---------- online duo: PeerJS only introduces the two devices, then they talk directly
-  var NET={role:null,peer:null,conn:null,room:0,ev:[],timer:null,msg:''},netMsg=document.getElementById('net-msg');
+  var NET={role:null,peer:null,conn:null,room:0,ev:[],timer:null,msg:'',q:0,kn:0},netMsg=document.getElementById('net-msg');
   function netStatus(m){NET.msg=m;netMsg.textContent=m}
   function loadPeer(cb){if(window.Peer)return cb();var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';sc.onload=cb;sc.onerror=function(){netStatus('Impossible de charger le mode en ligne. Vérifie ta connexion internet.')};document.head.appendChild(sc)}
   function send(o){if(NET.conn&&NET.conn.open)try{NET.conn.send(o)}catch(e){}}
   function RID(n){return'roulettes19-ssz-table-'+n}
   function dropPeer(){var pr=NET.peer;NET.peer=null;try{pr&&pr.destroy()}catch(e){}}
-  function netClose(){if(NET.timer)clearInterval(NET.timer);var cn=NET.conn;NET.role=null;NET.conn=null;NET.room=0;NET.timer=null;NET.ev=[];try{cn&&cn.close()}catch(e){}dropPeer();remote={l:0,r:0,u:0,d:0}}
+  function netClose(){if(NET.timer)clearInterval(NET.timer);var cn=NET.conn;NET.role=null;NET.conn=null;NET.room=0;NET.timer=null;NET.ev=[];NET.q=0;NET.kn=0;SNB=[];SOFF=null;try{cn&&cn.close()}catch(e){}dropPeer();remote={l:0,r:0,u:0,d:0}}
   function tryJoin(n,ok,fail){dropPeer();NET.role='guest';var done=false,pr=NET.peer=new Peer();var to=setTimeout(function(){end(false)},7000);
     function end(v){if(done)return;done=true;clearTimeout(to);if(v)ok();else{dropPeer();fail()}}
     pr.on('error',function(){end(false)});
-    pr.on('open',function(){var cn=pr.connect(RID(n),{reliable:true}),joined=false;
+    pr.on('open',function(){var cn=pr.connect(RID(n),{reliable:false,serialization:'json'}),joined=false;
       cn.on('data',function(d){if(!joined){if(d&&d.t==='welcome'){joined=true;NET.room=n;end(true);attach(cn,false)}else if(d&&d.t==='busy')end(false);return}onData(d)});
       cn.on('error',function(){end(false)});cn.on('close',function(){if(joined)lost();else end(false)})})}
   function tryHost(n,ok,fail){dropPeer();NET.role='host';var opened=false,pr=NET.peer=new Peer(RID(n));
@@ -1305,24 +1305,44 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
     if(NET.role==='host')NET.timer=setInterval(snap,33);else{lastSent='';syncGuest()}}
   function lost(){if(!NET.conn)return;netClose();musicStop();setState('title');netStatus('Connexion perdue. Appuie sur « Trouver un·e adversaire » pour rejouer.')}
   function onData(d){if(!d)return;
-    if(NET.role==='host'){if(d.t==='k'&&d.k)remote={l:d.k.l?1:0,r:d.k.r?1:0,u:d.k.u?1:0,d:d.k.d?1:0};else if(d.t==='p'&&/^(ok|p|k|s|L|R|U|D|pick[0-5])$/.test(d.a))press[1].push(d.a)}
-    else if(d.t==='s')applySnap(d)}
+    if(NET.role==='host'){if(d.t==='k'&&d.k){if(d.n&&d.n<=NET.kn)return;NET.kn=d.n||0;remote={l:d.k.l?1:0,r:d.k.r?1:0,u:d.k.u?1:0,d:d.k.d?1:0}}else if(d.t==='p'&&/^(ok|p|k|s|L|R|U|D|pick[0-5])$/.test(d.a))press[1].push(d.a)}
+    else if(d.t==='s')onSnap(d)}
   function r1(v){return Math.round(v*10)/10}
-  function fz(f){return[f.ci,r1(f.x),r1(f.y),f.face,f.pose,r1(f.ft),f.hp,f.wins,r1(f.cd),f.flash>0?1:0,r1(f.z),f.inv>0?1:0]}
-  function snap(){var o={t:'s',g:GAME,st:state,sT:r1(stT),sel:sel,cf:conf,f:[fz(FX[0]),fz(FX[1])],pr:projs.map(function(p){return[p.k,r1(p.x),r1(p.y),p.face,r1(p.r),r1(p.t),r1(p.z)]}),
+  function r2(v){return Math.round(v*100)/100}
+  function fz(f){return[f.ci,r1(f.x),r1(f.y),f.face,f.pose,r2(f.ft),f.hp,f.wins,r1(f.cd),f.flash>0?1:0,r1(f.z),f.inv>0?1:0]}
+  function snap(){var o={t:'s',q:++NET.q,ht:Math.round(performance.now()),g:GAME,st:state,sT:r2(stT),sel:sel,cf:conf,f:[fz(FX[0]),fz(FX[1])],pr:projs.map(function(p){return[p.k,r1(p.x),r1(p.y),p.face,r1(p.r),r1(p.t),r1(p.z)]}),
     tm:r1(timer),rn:round,an:ann,as:annSub,at:r1(annT),w:winner,sh:shake>0?1:0,
     sp:sparks.slice(-40).map(function(s){return[r1(s.x),r1(s.y),s.col]}),bo:bolts.map(function(b){return b.ring?[1,r1(b.x),r1(b.y),r1(b.l)]:[0,b.p,b.col,r1(b.l)]}),ev:NET.ev};
     o.gr=[gear[0].s,gear[0].b,gear[1].s,gear[1].b,gstep,gconf[0]?1:0,gconf[1]?1:0];
-    if(ST&&GAME==='story')o.S={l:ST.lv,ep:ST.ep.map(function(p){return[p.k,r1(p.x),r1(p.z),r1(p.y),r1(p.r)]}),c:r1(ST.cam),sc:ST.score,lv:ST.lives,out:ST.out,go:r1(ST.go),lt:r1(ST.lastT),li:ST.last?ST.en.indexOf(ST.last):-1,en:ST.en.map(function(e){return[e.ty,r1(e.x),r1(e.z),e.pose||'walk',r1(e.ft),e.face,Math.round(e.hp),Math.round(e.max),e.flash>0?1:0,e.st]})};
+    if(ST&&GAME==='story')o.S={l:ST.lv,ep:ST.ep.map(function(p){return[p.k,r1(p.x),r1(p.z),r1(p.y),r1(p.r)]}),c:r1(ST.cam),sc:ST.score,lv:ST.lives,out:ST.out,go:r1(ST.go),lt:r1(ST.lastT),li:ST.last?ST.en.indexOf(ST.last):-1,en:ST.en.map(function(e){return[e.ty,r1(e.x),r1(e.z),e.pose||'walk',r2(e.ft),e.face,Math.round(e.hp),Math.round(e.max),e.flash>0?1:0,e.st]})};
+    // the JSON channel refuses messages over ~16 KB: drop the cosmetic sparks first if a crowded scene gets that big
+    if(JSON.stringify(o).length>12000){o.sp=[];o.bo=[]}
     send(o);NET.ev=[]}
-  function applySnap(d){var was=state;GAME=d.g;syncBtns();state=d.st;stT=d.sT;sel=d.sel;conf=d.cf;timer=d.tm;round=d.rn;ann=d.an;annSub=d.as;annT=d.at;winner=d.w;if(d.sh)shake=.05;
+  // guest: snapshots go into a small buffer and are drawn ~2 snapshots late, blending the two around the draw time,
+  // so the 30 snapshots/s and the network jitter turn into smooth movement at the screen's frame rate
+  var SNB=[],SOFF=null,SJIT=20;
+  function onSnap(d){(d.ev||[]).forEach(function(k){if(AC&&!muted)try{SFX[k](AC.currentTime)}catch(e){}});
+    var last=SNB[SNB.length-1];if(last&&d.q<=last.q)return;
+    var off=performance.now()-(d.ht||0);if(SOFF===null||off<SOFF)SOFF=off;else SOFF+=.02;
+    SJIT+=((off-SOFF)-SJIT)*.1;SNB.push(d);if(SNB.length>30)SNB.shift()}
+  function lerp(a,b,k){return a+(b-a)*k}
+  function guestFrame(){if(!SNB.length)return;var rt=performance.now()-SOFF-Math.min(220,50+SJIT*2),i=SNB.length-1;
+    while(i>0&&SNB[i].ht>rt)i--;if(i>0){SNB.splice(0,i);i=0}
+    var a=SNB[0],b=SNB[1];applySnap(a);if(!b||b.st!==a.st||b.g!==a.g||!b.ht||b.ht<=a.ht)return;
+    var k=Math.max(0,Math.min(1,(rt-a.ht)/(b.ht-a.ht)));if(!k)return;
+    if(b.sT>=a.sT)stT=lerp(a.sT,b.sT,k);
+    a.f.forEach(function(p,i){var q=b.f[i],f=FX[i];if(q[0]!==p[0]||Math.abs(q[1]-p[1])>60)return;f.x=lerp(p[1],q[1],k);f.y=lerp(p[2],q[2],k);if(p[10]!=null&&q[10]!=null)f.z=lerp(p[10],q[10],k);if(q[5]>=p[5])f.ft=lerp(p[5],q[5],k)});
+    a.pr.forEach(function(p,i){var q=b.pr[i];if(!q||q[0]!==p[0]||q[3]!==p[3]||Math.abs(q[1]-p[1])>40)return;var o=projs[i];o.x=lerp(p[1],q[1],k);o.y=lerp(p[2],q[2],k);if(p[6]!=null&&q[6]!=null)o.z=lerp(p[6],q[6],k);o.r=lerp(p[4],q[4],k);o.t=lerp(p[5],q[5],k)});
+    if(a.S&&b.S&&a.S.l===b.S.l){ST.cam=lerp(a.S.c,b.S.c,k);
+      a.S.en.forEach(function(p,i){var q=b.S.en[i];if(!q||q[0]!==p[0]||Math.abs(q[1]-p[1])>60)return;var e=ST.en[i];e.x=lerp(p[1],q[1],k);e.z=lerp(p[2],q[2],k);if(q[4]>=p[4])e.ft=lerp(p[4],q[4],k)});
+      a.S.ep.forEach(function(p,i){var q=b.S.ep[i];if(!q||q[0]!==p[0]||Math.abs(q[1]-p[1])>40)return;var e=ST.ep[i];e.x=lerp(p[1],q[1],k);e.z=lerp(p[2],q[2],k);e.y=lerp(p[3],q[3],k);e.r=lerp(p[4],q[4],k)})}}
+  function applySnap(d){var was=state;if(GAME!==d.g){GAME=d.g;syncBtns()}state=d.st;stT=d.sT;sel=d.sel;conf=d.cf;timer=d.tm;round=d.rn;ann=d.an;annSub=d.as;annT=d.at;winner=d.w;if(d.sh)shake=.05;
     d.f.forEach(function(a,i){var f=FX[i];f.ci=a[0];f.x=a[1];f.y=a[2];f.face=a[3];f.pose=a[4];f.ft=a[5];f.hp=a[6];f.wins=a[7];f.cd=a[8];f.flash=a[9]?.05:0;f.z=a[10];f.inv=a[11]?1:0});
     projs=d.pr.map(function(p){return{k:p[0],x:p[1],y:p[2],face:p[3],r:p[4],t:p[5],z:p[6]}});
     sparks=d.sp.map(function(s){return{x:s[0],y:s[1],col:s[2],l:.1,vx:0,vy:0}});bolts=d.bo.map(function(b){return b[0]?{ring:1,x:b[1],y:b[2],l:b[3]}:{p:b[1],col:b[2],l:b[3]}});
     if(d.gr){gear[0].s=d.gr[0];gear[0].b=d.gr[1];gear[1].s=d.gr[2];gear[1].b=d.gr[3];gstep=d.gr[4];gconf=[!!d.gr[5],!!d.gr[6]]}
     if(d.S){if(!ST)ST={};ST.lv=d.S.l;ST.ep=d.S.ep.map(function(p){return{k:p[0],x:p[1],z:p[2],y:p[3],r:p[4]}});ST.cam=d.S.c;ST.score=d.S.sc;ST.lives=d.S.lv;ST.out=d.S.out;ST.go=d.S.go;ST.lastT=d.S.lt;
       ST.en=d.S.en.map(function(e){return{ty:e[0],x:e[1],z:e[2],pose:e[3],ft:e[4],face:e[5],hp:e[6],max:e[7],flash:e[8]?.05:0,st:e[9]}});ST.last=d.S.li>=0?ST.en[d.S.li]:null}
-    (d.ev||[]).forEach(function(k){if(AC&&!muted)try{SFX[k](AC.currentTime)}catch(e){}});
     if((state==='intro'&&round===1||state==='stage')&&was!==state)musicStart();if((state==='over'||state==='select'||state==='title'||state==='finale')&&mus)musicStop()}
   document.getElementById('net-find').addEventListener('click',function(){audioUnlock();findGame()});
   document.getElementById('net-quit').addEventListener('click',function(){netClose();musicStop();setState('title');netStatus('Partie quittée.')});
@@ -1330,7 +1350,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
   // ---------- loop (the guest only draws what the host sends)
   var last=0;
   function loop(now){var dt=Math.min((now-(last||now))/1000,1/30);last=now;
-    if(MODE===3&&NET.role==='guest'){t+=dt;stT+=dt;shake=Math.max(0,shake-dt)}else update(dt);
+    if(MODE===3&&NET.role==='guest'){t+=dt;stT+=dt;shake=Math.max(0,shake-dt);guestFrame()}else update(dt);
     if(GAME==='story'&&ST&&!(MODE===3&&NET.role==='guest'))ST.en.forEach(function(e){e.pose=e.st==='down'?'ko':e.st==='hit'?'hit':e.st==='atk'?(e.t<.5?VIL[e.ty].apose||'p':'idle'):e.st==='throw'?'s':e.walk?'walk':'idle'});
     render();drawFact();requestAnimationFrame(loop)}
   (document.fonts&&document.fonts.load?document.fonts.load('10px "Press Start 2P"'):Promise.resolve()).then(function(){drawBG();requestAnimationFrame(loop)},function(){requestAnimationFrame(loop)});
