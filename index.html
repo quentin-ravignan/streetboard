@@ -833,7 +833,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
         if(ST.wave>=WV.length){sfx('win');if(ST.lv<LEVELS.length-1){setState('clear');announce('NIVEAU TERMINE !','CAP SUR '+LEVELS[ST.lv+1].name,3)}
           else{setState('finale');ann='';annSub='';musicStop()}}else{ST.go=3;sfx('go')}}
       var bz=ST.en.filter(function(e){return VIL[e.ty].boss&&e.st!=='down'&&e.st!=='flee'});ST.tt-=dt;
-      if(bz.length&&ST.tt<=0&&annT<=0){var tz=VIL[bz[0].ty].taunts;say(tz[Math.floor(Math.random()*tz.length)],1.8);ST.tt=4+Math.random()*3}
+      if(bz.length&&ST.tt<=0&&annT<=0&&!FF.t0){var tz=VIL[bz[0].ty].taunts;say(tz[Math.floor(Math.random()*tz.length)],1.8);ST.tt=4+Math.random()*3}
       if(ST.out.every(function(o,k){return o||k>=n})){setState('over');winner=-1;musicStop();sfx('ko');announce('GAME OVER','',99)}}
     ST.go=Math.max(0,ST.go-dt);ST.lastT=Math.max(0,ST.lastT-dt);
     ST.en.forEach(function(e){enemyStep(e,dt)});ST.en=ST.en.filter(function(e){return!e.gone});
@@ -842,50 +842,50 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
     ST.ep.forEach(function(p){p.x+=p.vx*dt;p.r+=dt*(p.k==='board'?6:10);for(var i=0;i<n;i++){var f=FX[i];if(!p.dead&&!ST.out[i]&&f.st!=='down'&&Math.abs(f.z-p.z)<12&&Math.abs(f.x-p.x)<14){p.dead=true;if(p.k==='beer'){spark(p.x-ST.cam,BASE+p.z+p.y,'#fff3c4',14);sfx('glass')}hitPlayer(f,9,p.vx>0?1:-1)}}});
     ST.ep=ST.ep.filter(function(p){return!p.dead&&p.x>ST.cam-40&&p.x<ST.cam+LW+40})}
 
-  // ---------- fun facts : vraie histoire du streetboard (source : Wikipedia « Snakeboard »), racontée sans aucun sérieux
+  // ---------- fun facts : vraie histoire du streetboard (source : Wikipedia « Snakeboard »), racontée à la marseillaise
   var FACTS=[
-    "1989, Afrique du Sud : James Fisher, Simon King et Oliver Macleod-Smith inventent le snakeboard. Trois potes, zero business plan, beaucoup de genoux ecorches.",
-    "Le tout premier proto : deux planches carrees, un roller coupe en deux et un tuyau de plomberie. Le streetboard est ne au rayon sanitaire.",
-    "Sur le brevet, son nom officiel etait 'Pivoting Skateboard'. Heureusement que quelqu'un a trouve 'snakeboard' avant la sortie.",
-    "Les premieres planches de serie etaient en Zytel ST801, un plastique nylon. Ca sonne comme un droide de Star Wars, mais ca roule.",
-    "Pas besoin de savoir faire un ollie pour commencer. Le streetboard : le seul sport ou on progresse avant meme d'avoir compris quoi que ce soit.",
-    "La marque 'Snakeboard' a expire en 2002. Tout le monde s'est mis a dire 'streetboard'. Morale : renouvelez vos marques deposees.",
-    "Autres noms envisages : pivotboard, pivotskate, swingboard. Le comite du bon gout a vote streetboard, et on l'en remercie.",
-    "En 1994, des chercheurs de Caltech ont publie un article sur le snakeboard : 'locomotion non holonome'. Traduction : ca avance en se tortillant.",
-    "Brevet australien AU626705B2, delivre le 6 aout 1992. Oui, on a lu le brevet. Non, on n'a pas de vie sociale.",
-    "Fin des annees 90, un fabricant de jouets anglais sort le 'Sydewynder' : plus de 50 000 vendus en Europe. Les rotules britanniques s'en souviennent.",
-    "Le New York Times parlait deja du snakeboard en fevrier 1992. Le streetboard a eu sa presse avant d'avoir des freins (il n'en a toujours pas).",
-    "Les inventeurs ont cote Snakeboard International a la Bourse de Londres. Du tuyau de plomberie a la City en quelques annees : respect.",
-    "Aux USA, la planche etait distribuee par Snakeboard USA, et le mot 'snakeboarding' a colle plus vite qu'un chewing-gum sur un trottoir.",
-    "Les modeles de l'epoque s'appelaient Viper, Competition, Loadie, Stiffy... et Spluge. Personne n'a jamais ose demander pour Spluge.",
-    "Les derniers brevets ont expire en 2011 : depuis, n'importe qui peut fabriquer un streetboard. Meme ton oncle. Surtout ton oncle.",
-    "Beaucoup de riders ont remplace les straps par des toe-hooks : on peut enfin quitter la planche AVANT d'embrasser le bitume.",
-    "Un streetboarder peut tourner et faire des saltos plus haut et plus loin qu'un skateur. Les skateurs preferent ne pas en parler.",
-    "Leur premiere boite s'appelait Skatex International. Un nom tellement 1989 qu'il devrait porter un walkman et une banane fluo.",
-    "Le streetboard avance sans poser un pied par terre, juste en tordant hanches et epaules. Comme danser a un mariage, mais en descente.",
-    "Le snakeboard a fini rachete par MV Sports, qui a arrete de le fabriquer. Heureusement, les riders, eux, n'ont jamais arrete."];
+    "Oh fan ! 1989, Afrique du Sud : James Fisher, Simon King et Oliver Macleod-Smith inventent le snakeboard. Trois cacous, zero business plan, et les genoux tout escagasses.",
+    "Le tout premier proto, te : deux planches carrees, un roller coupe en deux et un tuyau de plomberie. Le streetboard, il est ne au rayon sanitaire, peuchere.",
+    "Sur le brevet, son nom officiel c'etait 'Pivoting Skateboard'. Boudu, heureusement qu'un fada a trouve 'snakeboard' avant la sortie !",
+    "Les premieres planches de serie, elles etaient en Zytel ST801, un plastique nylon. On dirait un droide de Star Wars, mais te, ca roule tarpin bien.",
+    "Pas besoin de savoir faire un ollie pour commencer. Le streetboard, c'est le seul sport ou meme un cacou progresse avant d'avoir compris quoi que ce soit.",
+    "La marque 'Snakeboard', elle a expire en 2002, et tout le monde s'est mis a dire 'streetboard'. La morale, mon mignon : renouvelle tes marques deposees.",
+    "Autres noms envisages : pivotboard, pivotskate, swingboard. Oh fan de chichourle ! Heureusement qu'on a garde streetboard, sinon on se faisait chambrer jusqu'a l'Estaque.",
+    "En 1994, des chercheurs de Caltech ont ecrit sur le snakeboard : 'locomotion non holonome'. En marseillais, ca veut dire : ca avance en se tortillant comme une favouille.",
+    "Brevet australien AU626705B2, delivre le 6 aout 1992. Oui, on a lu le brevet. Non, on a pas de vie, et alors ? Degun nous a rien demande.",
+    "Fin des annees 90, un fabricant de jouets anglais sort le 'Sydewynder' : plus de 50 000 vendus en Europe. Les rotules des Anglais, elles s'en souviennent encore, peuchere.",
+    "Le New York Times parlait deja du snakeboard en fevrier 1992. Le streetboard, il a eu sa presse avant d'avoir des freins (et il en a toujours pas, te).",
+    "Les inventeurs ont cote Snakeboard International a la Bourse de Londres. Du tuyau de plomberie a la City en quelques annees : ca m'en bouche un coin.",
+    "Aux USA, c'est Snakeboard USA qui distribuait la planche, et le mot 'snakeboarding' a colle plus vite qu'un chewing-gum sur le Vieux-Port en aout.",
+    "Les modeles de l'epoque s'appelaient Viper, Competition, Loadie, Stiffy... et Spluge. Spluge, oh fan ! Degun a jamais ose demander.",
+    "Les derniers brevets ont expire en 2011 : depuis, n'importe qui peut fabriquer un streetboard. Meme ton oncle. Surtout ton oncle, ce fada.",
+    "Plein de riders ont remplace les straps par des toe-hooks : comme ca tu sautes de la planche AVANT de faire une estrasse sur le bitume.",
+    "Un streetboarder, il tourne et il fait des saltos plus haut et plus loin qu'un skateur. Les skateurs, ils preferent pas en parler, ils sont tout emboucanes.",
+    "Leur premiere boite s'appelait Skatex International. Un nom tellement 1989 qu'il devrait porter une banane fluo et un walkman, te.",
+    "Le streetboard avance sans poser un pied par terre, juste en tordant les hanches et les epaules. Comme une cagole qui danse au mariage, mais en descente.",
+    "Le snakeboard a fini rachete par MV Sports, qui a arrete de le fabriquer. Mais les riders, eux, ils ont jamais arrete. Fan de chichourle, la passion !"];
   // les potins de la scène, affichés sous le titre « STREETBOARD SHIT #n »
   var SHIT=[
-    "Savais-tu que Vianney n'est pas chauve ? C'est pour ressembler a Zidane. Ou a Akhenaton.",
-    "Saviez-vous que la Shimeboard team a explose a cause d'une histoire de cul ?",
-    "Savais-tu que C. fait dans son froc a chaque epreuve des words (alors qu'il pourrait defoncer tout le monde) ?",
-    "Savais-tu que F. a ete maque avec un pigeon pendant 2 ans ?",
-    "Savais-tu que E. a du partir en Australie car il avait une interdiction de proximite avec E. Borne ?",
-    "Savais-tu que G. a appris le chinois par peur d'une invasion ? (pas bete la guepe)",
-    "Savais-tu que T. a rejoint Disaster uniquement pour la banque de boards ?",
-    "Savais-tu que Strit le prodige est toujours GO au camping de Lacanau ?"];
-  FACTS=FACTS.map(function(f){return{h:'FUN FACT STREETBOARD',s:f}}).concat(SHIT.map(function(f,i){return{h:'STREETBOARD SHIT #'+(i+1),s:f}}));
+    "Savais-tu que Vianney il est pas chauve ? C'est pour ressembler a Zidane, te. Ou a Akhenaton, le fada.",
+    "Saviez-vous que la Shimeboard team, elle a explose a cause d'une histoire de cul ? Oh fan, quel bordel !",
+    "Savais-tu que C. il fait dans son froc a chaque epreuve des words, alors qu'il pourrait tous les defoncer ? Peuchere.",
+    "Savais-tu que F. il a ete maque avec un pigeon pendant 2 ans ? Un gabian, on aurait compris, mais un pigeon...",
+    "Savais-tu que E. il a du partir en Australie, il avait une interdiction de proximite avec E. Borne ? Boudu.",
+    "Savais-tu que G. il a appris le chinois par peur d'une invasion ? Pas bete la guepe, te.",
+    "Savais-tu que T. il a rejoint Disaster uniquement pour la banque de boards ? Quel cacou !",
+    "Savais-tu que Strit le prodige il est toujours GO au camping de Lacanau ? Oh fan, la classe."];
+  FACTS=FACTS.map(function(f){return{h:'FUN FACT STREETBOARD, TE !',s:f}}).concat(SHIT.map(function(f,i){return{h:'STREETBOARD SHIT #'+(i+1),s:f}}));
   var FF={deck:[],cur:null,st:'',t0:0,next:6};
   function factPick(){if(!FF.deck.length){FF.deck=FACTS.slice();for(var i=FF.deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),q=FF.deck[i];FF.deck[i]=FF.deck[j];FF.deck[j]=q}}FF.cur=FF.deck.pop()}
   function factWrap(s,size,w){c.font=size+'px '+PX;var out=[],line='';s.split(' ').forEach(function(wd){var tr=line?line+' '+wd:wd;if(line&&c.measureText(tr).width>w){out.push(line);line=wd}else line=tr});if(line)out.push(line);return out}
-  // shown on the game-over screen, and every ~25 s for 10 s during a fight or a story level (never on top of a big announcement)
-  function drawFact(){var now=performance.now()/1000,play=state==='story'||state==='fight',scr=state==='over',busy=play&&(ann||annSub);
+  // shown on the game-over screen, and every ~30 s for 16 s during a fight or a story level (never on top of a big announcement)
+  function drawFact(){var now=performance.now()/1000,play=state==='story'||state==='fight',scr=state==='over',busy=play&&(ann||annSub),big=play&&ann&&ann!==' ';
     if(state!==FF.st){FF.st=state;if(scr){factPick();FF.t0=now}else if(play){FF.t0=0;FF.next=now+6}}
     if(play&&!FF.t0&&now>=FF.next){if(busy)FF.next=now+1;else{factPick();FF.t0=now}}
     if(!FF.t0||!FF.cur)return;var age=now-FF.t0;
-    if(play&&(age>10||busy)){FF.t0=0;FF.next=now+16+Math.random()*8;return}if(!play&&!scr){FF.t0=0;return}
+    if(play&&(age>16||big)){FF.t0=0;FF.next=now+12+Math.random()*8;return}if(!play&&!scr){FF.t0=0;return}
     var sz=6,lines=factWrap(FF.cur.s.normalize('NFD').replace(/[\u0300-\u036f]/g,''),sz,LW-60),h=16+lines.length*9,y0=scr?178:GAME==='story'?44:56,
-      k=play?Math.min(1,age*4,(10-age)*4):Math.min(1,age*4),w=LW-36;
+      k=play?Math.min(1,age*4,(16-age)*4):Math.min(1,age*4),w=LW-36;
     c.save();c.setTransform(SC,0,0,SC,0,0);c.globalAlpha=Math.max(0,k);c.translate(0,(1-k)*-8);
     c.fillStyle='rgba(10,8,20,.82)';c.fillRect(18,y0,w,h);c.fillStyle=K.amber;c.fillRect(18,y0,3,h);c.fillRect(18,y0,w,1);c.fillRect(18,y0+h-1,w,1);
     text(FF.cur.h,30,y0+9,6,K.amber,'left','#000');
