@@ -365,6 +365,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
   ROSTER.forEach(function(r){var d=document.createElement('div');d.className='rider';d.style.setProperty('--c',r.col);
     d.innerHTML='<h3></h3><p class="sp"></p><p></p>';d.querySelector('h3').textContent=r.name;d.querySelector('.sp').textContent='Sponsor : '+r.sp+' · Spécial : '+r.spec;d.querySelectorAll('p')[1].textContent=r.bio;rosterEl.appendChild(d)});
   var logo=new Image();logo.src='ssz-logo.webp';
+  var fada=new Image();fada.src='fada-logo.webp';
 
   // ---------- pixel helpers
   function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
@@ -1166,7 +1167,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
   function bigLogo(cx,cy,h){c.save();c.translate(cx,cy);c.globalCompositeOperation='lighter';c.rotate(t*.25);
     for(var j=0;j<16;j++){c.rotate(Math.PI/8);c.fillStyle=j%2?'rgba(252,179,1,.13)':'rgba(214,53,7,.13)';c.beginPath();c.moveTo(0,0);c.lineTo(-24,-300);c.lineTo(24,-300);c.fill()}c.restore();
     var g=c.createRadialGradient(cx,cy,0,cx,cy,h*.85);g.addColorStop(0,'rgba(255,214,130,.55)');g.addColorStop(1,'rgba(255,214,130,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,h*.85,0,7);c.fill();
-    if(logo.complete&&logo.naturalWidth){var w=h*logo.naturalWidth/logo.naturalHeight;c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=12;c.drawImage(logo,cx-w/2,cy-h/2,w,h);c.restore()}
+    var L=fada.complete&&fada.naturalWidth?fada:logo;
+    if(L.complete&&L.naturalWidth){var w=h*L.naturalWidth/L.naturalHeight;c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=12;c.drawImage(L,cx-w/2,cy-h/2,w,h);c.restore()}
     else text('STREETBOARD SHIT SHOW',cx,cy+6,12,K.amber,'center',K.red)}
   function drawFinale(){var p=stT;sky(['#060a24','#1c1648','#4a2458','#b8504a']);
     for(var i=0;i<50;i++){c.fillStyle='rgba(255,255,255,'+(.25+.25*Math.sin(t*3+i))+')';c.fillRect((i*89)%LW,(i*37)%120,1,1)}
