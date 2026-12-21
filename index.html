@@ -122,6 +122,10 @@ kbd{font-family:var(--pixel);font-size:.6rem;background:#000;border:1px solid va
   .play:not(.vert) .rot{display:flex}
 }
 .play .wa[hidden],.play .online[hidden]{display:none}
+/* end screen: the WhatsApp button is the only thing that takes a tap */
+.wa{z-index:6}
+.wa-on .pad,.wa-on #cv{pointer-events:none}
+.wa-on .pad{visibility:hidden}
 /* ---- "turn your phone" prompt */
 .rot{position:absolute;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#163234,#050b0c 75%)}
 .rot-t{font-family:var(--pixel);color:var(--amber);text-shadow:3px 3px 0 var(--red);font-size:1.05rem;margin:8px 0 0;line-height:1.5}
@@ -1192,7 +1196,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
     if(p>8.2&&Math.floor(t*2.5)%2)text('ON VOUS ATTEND !',LW/2,206,9,K.yellow,'center','#000');
     [2.4,6.6].forEach(function(T){if(p>=T&&p<T+.35){c.fillStyle='rgba(255,255,255,'+((1-(p-T)/.35)*.85)+')';c.fillRect(0,0,LW,LH)}});
     text('1P '+('000000'+ST.score[0]).slice(-6),8,12,6,K.amber,'left','#000');if(nP()>1)text('2P '+('000000'+ST.score[1]).slice(-6),LW-8,12,6,'#7ff0ec','right','#000');
-    if(p>9&&Math.floor(t*2)%2)text(TOUCH?'TOUCHE POUR CONTINUER':'ENTREE POUR CONTINUER',LW/2,226,6,K.cream,'center','#000');
+    if(p>9&&Math.floor(t*2)%2)text(TOUCH?'X EN HAUT A DROITE POUR QUITTER':'ENTREE POUR CONTINUER',LW/2,226,6,K.cream,'center','#000');
     if(p<.6){c.fillStyle='rgba(0,0,0,'+(1-p/.6)+')';c.fillRect(0,0,LW,LH)}}
   function drawStory(){var cam=ST.cam;LV().draw(cam);
     var acts=[];ST.en.forEach(function(e){acts.push({z:e.z,f:function(){var V=VIL[e.ty];var x=e.x-cam,y=BASE+e.z;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y+1,16*(V.F.scale||1),3.4,0,0,7);c.fill();
@@ -1243,8 +1247,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
     text('VS',LW/2,LH/2+14,32,K.amber,'center','#000')}
   function render(){c.setTransform(SC,0,0,SC,0,0);c.save();if(shake>0)c.translate((Math.random()-.5)*6,(Math.random()-.5)*4);
     if(state==='title')drawTitle();else if(state==='select')drawSelect();else if(state==='gear')drawGear();else if(state==='vs')drawVS();else if(state==='finale'&&ST)drawFinale();else if(GAME==='story'&&ST)drawStory();else drawGame();
-    if(state==='over'&&stT>1.5&&Math.floor(t*2)%2)text(TOUCH?'TOUCHE POUR CONTINUER':'ENTREE POUR CONTINUER',LW/2,170,8,K.cream,'center','#000');
-    var waOn=(state==='over'&&stT>1.5)||(state==='finale'&&stT>9);if(WA.hidden===waOn){WA.hidden=!waOn;if(waOn&&!PLAY)try{WA.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+    if(state==='over'&&stT>1.5&&Math.floor(t*2)%2)text(TOUCH?'X EN HAUT A DROITE POUR QUITTER':'ENTREE POUR CONTINUER',LW/2,170,8,K.cream,'center','#000');
+    var waOn=(state==='over'&&stT>1.5)||(state==='finale'&&stT>9);if(WA.hidden===waOn){WA.hidden=!waOn;document.body.classList.toggle('wa-on',waOn);if(waOn){touchK={l:0,r:0,u:0,d:0}}if(waOn&&!PLAY)try{WA.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
     if(MODE===3&&NET.conn&&state==='select')text(NET.role==='guest'?'2P':'1P',LW/2,48,6,'#7ff0ec','center','#000');
     c.restore()}
 
