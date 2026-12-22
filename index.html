@@ -189,6 +189,18 @@ kbd{font-family:var(--pixel);font-size:.6rem;background:#000;border:1px solid va
 @keyframes sp-bob{50%{transform:scale(1.03) rotate(-1deg)}}
 @keyframes sp-blink{to{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.splash img,.sp-go{animation:none}.splash{transition:none}}
+/* ---- sign to the archive of the first event */
+.arch{display:flex;align-items:center;gap:12px;width:fit-content;max-width:100%;margin:0 0 22px;padding:6px 14px 6px 6px;border:2px solid var(--amber);border-radius:10px;background:var(--bg2);color:var(--cream);text-decoration:none;line-height:1.35}
+.arch:hover,.arch:focus-visible{background:#1a3536}
+.arch img{width:68px;height:51px;object-fit:cover;border-radius:6px;flex:none}
+.arch b{display:block;font-family:var(--pixel);font-size:.62rem;font-weight:400;line-height:1.6;color:var(--amber)}
+.arch b i{font-style:normal}
+.arch small{font-size:.88rem}
+/* phone: the sign hangs in the header, so the home still fits on one screen */
+.touch .arch{position:absolute;top:6px;right:8px;margin:0;padding:3px 8px 3px 3px;gap:7px;border-radius:8px}
+.touch .arch img{width:36px;height:36px}
+.touch .arch b{font-size:.45rem;line-height:1.7}.touch .arch b i{display:none}.touch .arch b span{display:block;white-space:nowrap}.touch .arch small{display:none}
+@media (orientation:landscape){.touch .arch{top:4px}.touch .arch img{height:32px}}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 30px;border-top:1px solid var(--line)}
 </style>
 </head>
@@ -230,6 +242,10 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
     <button type="button" class="play-btn" id="play-btn">▶ JOUER</button>
     <button type="button" class="btn" id="howto-btn">❓ Comment on joue ?</button>
   </div>
+  <a class="arch" href="archive/#classement">
+    <img src="archive/photos/panneau.webp" alt="" width="240" height="180">
+    <span><b>Archive<i> : </i><span>Shit Show #1</span></b><small>Lille, avril 2026. Qui a gagné ? ›</small></span>
+  </a>
   <div class="stage" id="stage">
   <div class="stage-bar"><button type="button" id="st-mute" aria-label="Couper ou remettre le son">🔊</button><button type="button" id="st-exit" aria-label="Quitter le jeu">✕</button></div>
   <div class="screen"><canvas id="cv" width="1440" height="810" tabindex="0" aria-label="Streetboard Shit Show, jeu de combat arcade. Choisis un rider puis bats-toi : déplacements, coup de poing, saut avec coup de planche et coup spécial."></canvas></div>
@@ -616,7 +632,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 3
   function onScreen(){var r=cv.getBoundingClientRect();return r.bottom>60&&r.top<innerHeight-60}
   window.addEventListener('keydown',function(e){
     if(/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
-    if(!onScreen())return;
+    if(!onScreen()||(e.target.closest&&e.target.closest('.arch')))return;
     var a=actOf(e.code);
     if(a||e.code==='Enter'||e.code==='Space')e.preventDefault();
     if(e.repeat)return;keys[e.code]=true;audioUnlock();
