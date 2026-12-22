@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Archive : Streetboard Shit Show #1, Lille 2026</title>
+<link rel="icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root{--bg:#0b1617;--bg2:#0f2324;--teal2:#0f7b78;--red:#d63507;--orange:#e55c00;--amber:#fcb301;--cream:#f3e6c4;--muted:#9fb3ad;--line:#1f4446;--pixel:"Press Start 2P",monospace;--nav:64px}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.5}
+[hidden]{display:none!important}
+a{color:var(--amber)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(90deg,var(--red) 0 25%,var(--orange) 25% 50%,var(--amber) 50% 75%,var(--teal2) 75%) bottom/100% 6px no-repeat,var(--bg2);padding-bottom:16px}
+.top img{height:44px;width:auto}
+.top p{margin:0;flex:1;min-width:0;font-size:.85rem;color:var(--muted);line-height:1.35}
+.top b{display:block;color:var(--cream);font-size:1rem}
+.back{font-family:var(--pixel);font-size:.6rem;text-decoration:none;color:var(--cream);border:2px solid var(--line);padding:12px;border-radius:8px;white-space:nowrap}
+.back:hover{border-color:var(--amber);color:var(--amber)}
+/* same menu as the old app: bottom bar on a phone, side rail on a computer */
+.nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:flex;background:var(--orange);padding-bottom:env(safe-area-inset-bottom)}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--nav);text-decoration:none;color:#1a0d00;font-weight:700;font-size:.78rem}
+.nav a[aria-current]{background:#1a0d00;color:var(--amber)}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1180px;margin:0 auto;padding:18px 16px calc(var(--nav) + env(safe-area-inset-bottom) + 28px)}
+h1{font-family:var(--pixel);font-size:clamp(.95rem,3.4vw,1.3rem);line-height:1.5;color:var(--amber);text-shadow:2px 2px 0 var(--red);margin:4px 0 14px}
+h2{font-family:var(--pixel);font-size:.8rem;line-height:1.6;color:var(--amber);margin:0 0 12px}
+h3{font-size:1.1rem;margin:22px 0 6px;color:var(--cream)}
+@media (min-width:900px){
+  .nav{top:0;right:auto;width:112px;flex-direction:column;justify-content:center;gap:6px;padding:0}
+  .nav a{flex:0 0 76px;font-size:.85rem}
+  body{padding-left:112px}
+  main{padding:26px 28px 60px}
+}
+/* feed */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--bg2)}
+.filters button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1a0d00;font-weight:700}
+.day{font-family:inherit;font-weight:700;color:var(--muted);margin:18px 0 8px;font-size:1rem}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px;margin:0;padding:0;list-style:none}
+.shit{display:flex;width:100%;height:100%;min-height:84px;align-items:center;gap:12px;text-align:left;background:var(--bg2);border:0;border-radius:12px;padding:10px 12px}
+.shit:hover{background:#15302f}
+.shit img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;background:#000}
+.shit span{min-width:0;flex:1;overflow-wrap:anywhere}
+.shit small{display:block;color:var(--muted);font-size:.85rem}
+.gone{font-style:italic;color:var(--muted)}
+.pt{flex:none!important;font-weight:700;font-size:.95rem;min-width:44px;text-align:center;border-radius:6px;padding:4px 6px}
+.p3{background:#2f6fd6;color:#fff}.p1{background:#2fbf6a;color:#06210f}.m1{background:#f6c94a;color:#1a0d00}.m2{background:#c22a1c;color:#fff}
+/* map */
+#map{height:calc(100dvh - 300px);min-height:360px;border-radius:12px;background:#132a2b;z-index:0}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
+.leaflet-container{font:inherit}
+.pin{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--orange);color:#1a0d00;font-weight:700;border:3px solid var(--cream);font-size:.95rem}
+.pin.on{background:var(--amber)}
+.hint{color:var(--muted);margin:0 0 12px}
+#spot{margin-top:18px}
+/* ranking */
+.rank{display:grid;gap:36px;align-items:start}
+@media (min-width:1080px){.rank{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.board{position:sticky;top:20px}}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.bars button{display:grid;grid-template-columns:28px 44px 1fr;gap:4px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:8px 6px}
+.bars button:hover{background:var(--bg2)}
+.bars img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.pos{font-family:var(--pixel);font-size:.8rem;color:var(--muted)}
+.who{display:flex;justify-content:space-between;font-weight:700}
+.bar{height:12px;border-radius:0 4px 4px 0;background:var(--orange);margin-top:4px}
+.first .bar{background:var(--amber)}
+.tw{overflow-x:auto;margin-top:22px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:400}
+.story{max-width:66ch}
+.story p{margin:0 0 12px}
+.story .chapo{font-size:1.15rem}
+.story ul{padding-left:20px;margin:0 0 12px}
+.story li{margin-bottom:8px}
+/* riders */
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.crew button{border:0;padding:0;background:var(--bg2);border-radius:12px;overflow:hidden;text-align:left}
+.crew button:hover b{color:var(--amber)}
+.crew img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.crew span{display:block;padding:10px 12px 12px}
+.crew b{display:block;font-size:1.05rem}
+.crew small{color:var(--muted);font-size:.88rem}
+.rider{display:grid;gap:22px;margin-bottom:26px}
+.rider>img{width:100%;height:auto;max-height:440px;object-fit:cover;border-radius:12px}
+@media (min-width:760px){.rider{grid-template-columns:320px 1fr}}
+.bio{white-space:pre-line;max-width:62ch}
+.lnk{display:inline-block;background:none;border:0;padding:10px 0;color:var(--amber);text-decoration:underline;min-height:44px}
+/* one shit, full screen on a phone */
+dialog{width:min(560px,100%);max-width:100%;max-height:100dvh;margin:auto;border:0;border-radius:14px;padding:0;background:var(--bg2);color:var(--cream);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog img{display:block;width:100%;height:auto;max-height:62dvh;object-fit:contain;background:#000}
+.in{padding:16px 18px 18px}
+.in p{margin:0 0 10px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;color:var(--muted)}
+.dn{display:flex;gap:8px;margin-top:16px}
+.dn button{flex:1;min-height:46px;border-radius:8px;border:2px solid var(--line);background:var(--bg)}
+.dn button:hover{border-color:var(--amber)}
+.dn button:disabled{opacity:.35;cursor:default}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="../ssz-logo.webp" alt="" width="640" height="575">
+  <p><b>Streetboard Shit Show #1</b>Lille, 17 au 19 avril 2026</p>
+  <a class="back" href="../">‹ Le jeu</a>
+</header>
+<nav class="nav" aria-label="Archive">
+  <a href="#shits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Shits</a>
+  <a href="#carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.2 7-12a7 7 0 0 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Carte</a>
+  <a href="#classement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V12h5v9M9 21V4h6v17M15 21v-6h5v6M2 21h20"/></svg>Classement</a>
+  <a href="#riders"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c2.5.7 4 2.7 4 6"/></svg>Riders</a>
+</nav>
+<main>
+  <section id="v-shits">
+    <h1>Tous les shits</h1>
+    <div class="filters" id="filters" role="group" aria-label="Filtrer par rider"></div>
+    <div id="feed"></div>
+  </section>
+
+  <section id="v-carte" hidden>
+    <h1>Où ça s'est passé</h1>
+    <p class="hint">Touche un point pour voir ce qui s'y est passé.</p>
+    <div id="map"></div>
+    <div id="spot" aria-live="polite"></div>
+  </section>
+
+  <section id="v-classement" hidden>
+    <h1>Classement final</h1>
+    <div class="rank">
+      <div class="board">
+        <ol class="bars" id="bars"></ol>
+        <div class="tw"><table id="cards"></table></div>
+      </div>
+      <article class="story">
+        <h2>L'analyse du weekend</h2>
+        <p class="chapo">Chris Bellet gagne le premier Streetboard Shit Show avec 17 points, cinq de plus que Quentin. Il a pris la tête pour de bon le vendredi soir, à 1 h 46, en postant « Bonne nuit à tous ». Personne ne l'a rattrapé.</p>
+        <p>Au total : 7 riders, 101 shits, 17 cartons bleus, 51 verts, 28 jaunes et 5 rouges.</p>
+
+        <h3>Le podium</h3>
+        <p><b>1. Chris Bellet, 17 points.</b> Le tueur silencieux. Seulement 13 shits, mais quatre cartons bleus à +3 : sa présence, son refus de la fricadelle, son « Bonne nuit à tous » et son « Off the wall » à la Halle de la Glisse. Deux petits points perdus en tout. Une bonne partie du reste, il l'a gagnée au comptoir, à coups de gin tonic.</p>
+        <p><b>2. Quentin, 12 points.</b> Le plus actif : 22 shits, 20 points gagnés, 8 perdus. Arrivé dernier à la gare avec une app sous le bras, il décroche la deuxième place dans la nuit de samedi. Il paye le Uber à 1 h 59 (+3) et revient à hauteur de Strit, puis le double à 3 h 37 avec un mystérieux « Kodz godz ».</p>
+        <p><b>3. Strit, 11 points.</b> Le métronome. Un seul carton jaune du weekend, pour du petit bloc dans un parc de ouf. Il avait pourtant tout compris dès le train, avec des canelés pour tout le monde.</p>
+
+        <h3>Le reste du peloton</h3>
+        <p><b>4. Théo, 10 points.</b> Discret tout le samedi, héros le dimanche : +4 en moins de dix minutes ce matin-là, pour finir à un point du podium.</p>
+        <p><b>5. François, 6 points.</b> Trois de ses points viennent d'un carton bleu intitulé « Se rajoute des points ». L'arbitrage a laissé passer.</p>
+        <p><b>6 ex æquo. Chris Brazil, 4 points.</b> Quatre shits seulement, dont un bleu gagné en mars, un mois avant de partir. Sur le weekend lui-même, il a marqué 1 point.</p>
+        <p><b>6 ex æquo. Vianney, 4 points.</b> Voir ci-dessous, parce que ça mérite un chapitre.</p>
+
+        <h3>La chute de Vianney</h3>
+        <p>Vendredi à 20 h 52, Vianney est seul en tête avec 8 points : record du pumptrack, pumptrack en Lime, tournée de bières. À 1 h 44, il est à zéro. Entre les deux, il a fait le Patrick Sébastien, tué les brasseurs français, emmené tout le monde au Café Oz et filé en douce.</p>
+        <p>Il remonte à 6 points le dimanche matin. Dernier shit du weekend, 12 h 23 : « Veut du rouge ». Il l'a eu. Carton rouge, -2, dernière place. Sur les cinq rouges du weekend, quatre sont pour lui.</p>
+
+        <h3>Les faits d'armes</h3>
+        <ul>
+          <li><b>L'affaire du Café Oz.</b> Vianney prend -2 pour y avoir emmené le groupe. Les six autres prennent +1 pour y être entrés.</li>
+          <li><b>Le chrono du skatepark.</b> Strit passe sous les 15 secondes. Quatre minutes plus tard, Théo sort un 14,64.</li>
+          <li><b>Le long rail.</b> Plié trois fois par Vianney. Strit, lui, a rentré le smith en entier.</li>
+          <li><b>Le discours émouvant de Quentin</b>, vendredi à 23 h 50. +3, et sans doute quelques larmes dans les verres.</li>
+          <li><b>Le limbo</b>, organisé par Quentin à 1 h 40 du matin.</li>
+          <li><b>L'enfance retrouvée de François</b>, « malgré son âge avancé ». +3.</li>
+        </ul>
+
+        <h3>Les casseroles</h3>
+        <ul>
+          <li><b>Le bateau.</b> Quatre riders à -1 d'un coup pour s'être vantés d'être montés dessus : Quentin, François, Chris Bellet et Vianney.</li>
+          <li><b>Le petit bloc.</b> Même tarif pour Quentin, Théo, Chris Brazil et Strit, pris à bouder un parc de ouf.</li>
+          <li><b>« François n'a pas roulé »</b>, constaté vendredi à 20 h 46.</li>
+          <li><b>Le bulletin météo</b>, mal lu par François. Une heure plus tôt, Théo gagnait un point pour s'être abrité de la pluie.</li>
+          <li><b>Théo refuse un temps calme</b>, et décroche le seul carton rouge qui ne soit pas pour Vianney.</li>
+        </ul>
+
+        <h3>La réclamation</h3>
+        <p>Le classement compte deux shits d'échauffement postés en mars, avant l'event. Sans eux, Chris Bellet monte à 18 et Chris Brazil tombe à 1, seul dernier. Vianney peut faire appel.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="v-riders" hidden></section>
+</main>
+<dialog id="dlg" aria-label="Détail du shit"></dialog>
+
+<script src="data.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script>
+(function(){
+  var A=window.ARCHIVE,$=function(id){return document.getElementById(id)};
+  var CARD={'3':['p3','bleu'],'1':['p1','vert'],'-1':['m1','jaune'],'-2':['m2','rouge']};
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function sign(n){return (n>0?'+':'')+n}
+  function img(p,alt){var i=el('img');i.src='photos/'+p[0];i.width=p[1];i.height=p[2];i.alt=alt;i.loading='lazy';return i}
+  function when(s,o){return new Date(s.at).toLocaleString('fr-FR',o)}
+  function hour(s){return when(s,{hour:'2-digit',minute:'2-digit'}).replace(':',' h ')}
+  function text(s,tag){return s.txt===null?el(tag,'gone','Vanne retirée de la version publique'):el(tag,'',s.txt)}
+  function points(s){var c=CARD[s.pts],e=el('span','pt '+c[0],sign(s.pts));e.setAttribute('aria-label',sign(s.pts)+', carton '+c[1]);return e}
+
+  function deck(list){
+    var ul=el('ul','deck');
+    list.forEach(function(s){
+      var li=el('li'),b=el('button','shit'),t=el('span');b.type='button';
+      t.append(text(s,'b'),el('small','',s.rider+' · '+hour(s)));
+      b.append(img(s.photo,''),t,points(s));
+      b.onclick=function(){open(list,list.indexOf(s))};
+      li.append(b);ul.append(li)});
+    return ul}
+  function byDay(list,into){
+    into.textContent='';var days={};
+    list.forEach(function(s){(days[s.at.slice(0,10)]=days[s.at.slice(0,10)]||[]).push(s)});
+    Object.keys(days).forEach(function(d){
+      var name=when(days[d][0],{weekday:'long',day:'numeric',month:'long'});
+      into.append(el('h2','day',name.charAt(0).toUpperCase()+name.slice(1)+(d<'2026-04'?' (échauffement)':'')),deck(days[d]))})}
+
+  // ---- one shit
+  var dlg=$('dlg');
+  function open(list,i){
+    var s=list[i],box=el('div','in'),m=el('div','meta'),n=el('div','dn');dlg.textContent='';
+    m.append(points(s),el('span','',s.rider),el('span','',when(s,{weekday:'long',day:'numeric',month:'long'})+', '+hour(s)));
+    box.append(text(s,'p'),m);
+    if(s.place>=0){var g=el('button','lnk',A.places[s.place].name+', voir sur la carte');g.onclick=function(){dlg.close();location.hash='carte/'+s.place};box.append(g)}
+    [['‹ Avant',i-1],['Fermer',null],['Après ›',i+1]].forEach(function(x){
+      var b=el('button','',x[0]);b.type='button';
+      if(x[1]===null)b.onclick=function(){dlg.close()};
+      else{b.disabled=!list[x[1]];b.onclick=function(){open(list,x[1])}}
+      n.append(b)});
+    box.append(n);dlg.append(img(s.photo,'Photo postée avec ce shit'),box);
+    if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+
+  // ---- feed
+  var who='';
+  function feed(){byDay(A.shits.filter(function(s){return !who||s.rider===who}),$('feed'))}
+  [''].concat(A.riders.map(function(r){return r.name})).forEach(function(n){
+    var b=el('button','',n||'Tout le monde');b.type='button';b.setAttribute('aria-pressed',String(n===who));
+    b.onclick=function(){who=n;[].forEach.call($('filters').children,function(x){x.setAttribute('aria-pressed',String(x===b))});feed()};
+    $('filters').append(b)});
+  feed();
+
+  // ---- ranking: sum of points per rider, like the old app's chart
+  var rows=A.riders.map(function(r){
+    var c={'3':0,'1':0,'-1':0,'-2':0},t=0;
+    A.shits.forEach(function(s){if(s.rider===r.name){c[s.pts]++;t+=s.pts}});
+    return {r:r,c:c,t:t}}).sort(function(a,b){return b.t-a.t||a.r.name.localeCompare(b.r.name)});
+  rows.forEach(function(x){
+    var pos=1+rows.filter(function(y){return y.t>x.t}).length,li=el('li',pos===1?'first':''),b=el('button'),d=el('span'),w=el('span','who'),bar=el('div','bar');
+    b.type='button';bar.style.width=x.t/rows[0].t*100+'%';
+    w.append(el('span','',x.r.name),el('span','',x.t+' pts'));d.append(w,bar);
+    b.append(el('span','pos',pos),img(x.r.photo,''),d);b.onclick=function(){location.hash='riders/'+A.riders.indexOf(x.r)};
+    li.append(b);$('bars').append(li)});
+  (function(){
+    var t=$('cards'),h=t.createTHead().insertRow(),b=t.createTBody();
+    ['Cartons','Bleu +3','Vert +1','Jaune -1','Rouge -2'].forEach(function(x){var th=el('th','',x);th.scope='col';h.append(th)});
+    rows.forEach(function(x){var r=b.insertRow();[x.r.name,x.c[3],x.c[1],x.c[-1],x.c[-2]].forEach(function(v){r.append(el('td','',v))})})})();
+
+  // ---- riders
+  function riders(i){
+    var v=$('v-riders'),r=A.riders[i];v.textContent='';
+    if(!r){
+      var g=el('div','crew');
+      A.riders.forEach(function(x,k){var b=el('button'),s=el('span');b.type='button';s.append(el('b','',x.name),el('small','',x.sponsor));b.append(img(x.photo,''),s);b.onclick=function(){location.hash='riders/'+k};g.append(b)});
+      v.append(el('h1','','Les riders'),g);return}
+    var box=el('div','rider'),d=el('div'),back=el('a','lnk','‹ Tous les riders'),f=el('div');back.href='#riders';
+    var row=rows.filter(function(x){return x.r===r})[0];
+    d.append(el('h1','',r.name),el('p','hint','Sponsor : '+r.sponsor+' · '+row.t+' points'),el('p','bio',r.bio));
+    box.append(img(r.photo,r.name),d);byDay(A.shits.filter(function(s){return s.rider===r.name}),f);
+    v.append(back,box,el('h2','','Ses shits'),f)}
+
+  // ---- map: one pin per place, numbered with how many shits happened there
+  var map,pins=[];
+  function pick(k){
+    pins.forEach(function(p,i){if(p&&p.getElement())p.getElement().classList.toggle('on',i===k)});
+    $('spot').textContent='';
+    if(k==null)return;
+    $('spot').append(el('h2','',A.places[k].name),deck(A.shits.filter(function(s){return s.place===k})))}
+  function carte(k){
+    if(!map){
+      map=L.map('map');
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+      A.places.forEach(function(p,i){
+        var n=A.shits.filter(function(s){return s.place===i}).length,z=30+Math.min(18,n);
+        pins[i]=L.marker([p.lat,p.lng],{title:p.name+' : '+n,zIndexOffset:n*10,icon:L.divIcon({className:'pin',html:String(n),iconSize:[z,z]})}).addTo(map).on('click',function(){pick(i)})});
+      map.setView([50.6305,3.063],13)}
+    map.invalidateSize();
+    if(k!=null)map.setView([A.places[k].lat,A.places[k].lng],16);
+    pick(k)}
+
+  // ---- menu
+  var V=['shits','carte','classement','riders'];
+  function go(){
+    var h=location.hash.slice(1).split('/'),v=V.indexOf(h[0])<0?'shits':h[0],n=h[1]===undefined?null:+h[1];
+    V.forEach(function(x){$('v-'+x).hidden=x!==v});
+    [].forEach.call(document.querySelectorAll('.nav a'),function(a){if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    if(v==='riders')riders(n);
+    if(v==='carte')carte(A.places[n]?n:null);
+    scrollTo(0,0)}
+  addEventListener('hashchange',go);go();
+})();
+</script>
+</body>
+</html>
