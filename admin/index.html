@@ -63,6 +63,7 @@ h2{font-size:.78rem}
 .row{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:56px;padding:10px 8px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
 .row:hover,.row.on{background:#15302f}
 .row span{flex:1;min-width:0}
+.row b,.pop b{white-space:pre-line;overflow-wrap:anywhere}
 .row b{display:block;line-height:1.35}
 .row small{display:block;color:var(--muted);font-size:.86rem}
 .no{flex:none;display:grid;place-content:center;width:28px;height:28px;border-radius:50%;font-weight:700;font-size:.85rem;font-style:normal}
@@ -96,6 +97,13 @@ dialog label{display:block;font-weight:700}
 dialog input:not([type=file]),dialog textarea,dialog select{display:block;width:100%;min-height:48px;margin-top:5px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--cream);font:inherit;font-size:16px;font-weight:400}
 dialog textarea{min-height:84px;resize:vertical}
 dialog input[type=file]{display:block;width:100%;margin-top:8px;font-weight:400}
+.cartons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0;padding:0;border:0}
+.cartons legend{padding:0;margin-bottom:5px;font-weight:700}
+.cartons label{position:relative;display:grid;place-content:center;justify-items:center;min-height:64px;border-radius:8px;cursor:pointer}
+.cartons b{font-size:1.15rem;line-height:1.2}
+dialog .cartons input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}
+.cartons label:has(:checked){box-shadow:0 0 0 3px var(--bg2),0 0 0 6px var(--cream)}
+.cartons label:has(:focus-visible){outline:3px solid var(--amber);outline-offset:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pos{padding:12px;border-radius:8px;background:var(--bg)}
 .pos p{margin:0 0 8px}
@@ -149,20 +157,24 @@ dialog input[type=file]{display:block;width:100%;margin-top:8px;font-weight:400}
 <dialog id="dlg" aria-labelledby="dtitre">
   <h2 id="dtitre"></h2>
   <form id="fiche">
+    <label>Rider assigné<select id="fpour"></select></label>
+    <fieldset class="cartons"><legend>Carton</legend>
+      <label class="p1"><input type="radio" name="fpts" value="1" required>Vert<b>+1</b></label>
+      <label class="p3"><input type="radio" name="fpts" value="3">Bleu<b>+3</b></label>
+      <label class="m1"><input type="radio" name="fpts" value="-1">Jaune<b>-1</b></label>
+      <label class="m2"><input type="radio" name="fpts" value="-2">Rouge<b>-2</b></label>
+    </fieldset>
+    <label>Description<textarea id="ftitre" maxlength="600" required></textarea></label>
+    <label>Photo<input id="fphoto" type="file" accept="image/*"></label>
+    <img id="apercu" alt="Aperçu de la photo" hidden>
     <div class="pos">
       <p id="fpos" role="status"></p>
       <div class="act"><button type="button" id="fgps">Ma position GPS</button><button type="button" id="fcarte">Choisir sur la carte</button></div>
     </div>
-    <label>Le shit<input id="ftitre" maxlength="120" required></label>
-    <label>Description<textarea id="fnote" maxlength="600"></textarea></label>
     <div class="two">
       <label>Créé par<select id="fpar" required></select></label>
-      <label>Assigné à<select id="fpour"></select></label>
-      <label>Points<select id="fpts"><option value="1">+1, facile</option><option value="3">+3, costaud</option></select></label>
       <label>Catégorie<select id="ftype"></select></label>
     </div>
-    <label>Photo<input id="fphoto" type="file" accept="image/*"></label>
-    <img id="apercu" alt="Aperçu de la photo" hidden>
     <p id="ferr" role="alert"></p>
     <div class="act"><button type="button" id="fnon">Annuler</button><button class="go" id="foui">Enregistrer</button></div>
   </form>
@@ -225,7 +237,7 @@ dialog input[type=file]{display:block;width:100%;margin-top:8px;font-weight:400}
 
   function liste(){
     var l=visibles(),box=$('list');box.textContent='';
-    $('sum').textContent=l.length+' défis, '+l.reduce(function(s,d){return s+d.pts},0)+' points à prendre. Bleu : +3, vert : +1.';
+    $('sum').textContent=l.length+' défis, '+l.reduce(function(s,d){return s+Math.max(0,d.pts)},0)+' points à prendre. Vert +1, bleu +3, jaune -1, rouge -2.';
     Object.keys(D.types).forEach(function(t){
       var k=l.filter(function(d){return d.type===t});if(!k.length)return;
       var ul=el('ul','list');
@@ -284,6 +296,7 @@ dialog input[type=file]{display:block;width:100%;margin-top:8px;font-weight:400}
     if(!bouger&&innerWidth>=900)$(d.id).scrollIntoView({block:'nearest'});
     box.append(el('b','',d.titre),badge(d.pts),' ',el('small','',lieu(d)));if(d.note)box.append(el('p','',d.note));
     if(gens(d))box.append(el('p','',gens(d)));
+    if(d.t)box.append(el('p','','Ajouté le '+new Date(d.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})));
     if(moi)box.append(el('p','','À '+loin(metres(moi,g))+' de toi'));
     if(d.ajout){
       var act=el('div','act'),mod=el('button','','Modifier'),sup=el('button','','Supprimer');mod.type=sup.type='button';
@@ -415,7 +428,7 @@ dialog input[type=file]{display:block;width:100%;margin-top:8px;font-weight:400}
   function fiche(d){
     edit=d;ou=null;image=null;$('fiche').reset();$('ferr').textContent='';$('apercu').hidden=true;$('foui').disabled=false;
     $('dtitre').textContent=d?'Modifier le shit':'Nouveau shit';
-    if(d){$('ftitre').value=d.titre;$('fnote').value=d.note;$('fpar').value=d.par;$('fpour').value=d.pour;$('fpts').value=d.pts;$('ftype').value=d.type;placer(d,'Placé ici :');
+    if(d){$('ftitre').value=d.titre+(d.note?'\n'+d.note:'');$('fpar').value=d.par;$('fpour').value=d.pour;$('fiche').elements.fpts.value=d.pts;$('ftype').value=d.type;placer(d,'Placé ici :');
       if(d.photo)lirePhoto(d).then(function(u){if(edit===d&&u&&!image){$('apercu').src=u;$('apercu').hidden=false}})}
     else{var q=null;try{q=localStorage.getItem(KEY+'-qui')}catch(e){}if(D.admins.indexOf(q)>=0)$('fpar').value=q;gps()}
     map.closePopup();$('dlg').showModal();$('dlg').scrollTop=0}
@@ -443,11 +456,11 @@ dialog input[type=file]{display:block;width:100%;margin-top:8px;font-weight:400}
     catch(e){$('ferr').textContent='Photo illisible. Essaie en JPG ou en PNG.';$('fphoto').value='';$('apercu').hidden=true}
     URL.revokeObjectURL(u);$('foui').disabled=false}
   async function enregistrer(){
-    if(!$('ftitre').value.trim()){$('ferr').textContent='Donne un nom au shit.';return}
+    if(!$('ftitre').value.trim()){$('ferr').textContent='Décris le shit.';return}
     if(!ou){$('ferr').textContent='Il manque la position : attends le GPS ou choisis sur la carte.';return}
     $('foui').disabled=true;
     var id=edit?edit.id:'a'+Array.from(crypto.getRandomValues(new Uint8Array(12)),function(x){return x.toString(16).padStart(2,'0')}).join(''),v=Date.now()+Math.random();
-    var d={titre:$('ftitre').value.trim(),note:$('fnote').value.trim(),par:$('fpar').value,pour:$('fpour').value,pts:+$('fpts').value,type:$('ftype').value,lat:ou.lat,lng:ou.lng,photo:!!image||!!(edit&&edit.photo),t:edit?edit.t:Date.now()};
+    var d={titre:$('ftitre').value.trim(),note:'',par:$('fpar').value,pour:$('fpour').value,pts:+$('fiche').elements.fpts.value,type:$('ftype').value,lat:ou.lat,lng:ou.lng,photo:!!image||!!(edit&&edit.photo),t:edit?edit.t:Date.now()};
     try{
       if(image)await garder({k:'photos',id:id,c:await chiffrer(id,image),v:v,etat:'attente'});
       await garder({k:'textes',id:id,c:await chiffrer(id,d),v:v,etat:'attente'})}
