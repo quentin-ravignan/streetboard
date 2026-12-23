@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Backoffice : Streetboard Shit Show</title>
+<link rel="icon" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../archive/vendor/leaflet.css">
+<style>
+:root{--bg:#0b1617;--bg2:#0f2324;--teal2:#0f7b78;--red:#d63507;--orange:#e55c00;--amber:#fcb301;--cream:#f3e6c4;--muted:#9fb3ad;--line:#1f4446;--pixel:"Press Start 2P",monospace}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.5}
+[hidden]{display:none!important}
+a{color:var(--amber)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+h1,h2{font-family:var(--pixel);color:var(--amber);font-weight:400;line-height:1.6;margin:0}
+h1{font-size:1rem;text-shadow:2px 2px 0 var(--red)}
+h2{font-size:.78rem}
+/* lock */
+#lock{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center}
+#lock img{width:min(240px,60vw);height:auto}
+#lock form{display:grid;gap:12px;width:min(360px,86vw)}
+#lock label{text-align:left}
+#lock input[type=password],#lock input[type=text]{width:100%;min-height:48px;margin-top:6px;padding:0 14px;border:2px solid var(--line);border-radius:8px;background:var(--bg2)}
+#lock .keep{display:flex;gap:10px;align-items:center;min-height:44px}
+.keep input{width:20px;height:20px;accent-color:var(--amber)}
+.go{min-height:48px;border:0;border-radius:8px;background:var(--amber);color:#1a0d00;font-weight:700}
+.go:disabled{opacity:.6}
+#err{min-height:1.5em;margin:0;color:#ff9d7a}
+/* app */
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 16px 16px;background:linear-gradient(90deg,var(--red) 0 25%,var(--orange) 25% 50%,var(--amber) 50% 75%,var(--teal2) 75%) bottom/100% 6px no-repeat,var(--bg2)}
+.top img{height:44px;width:auto}
+.top p{margin:0;flex:1;min-width:150px;font-size:.85rem;color:var(--muted);line-height:1.35}
+.top b{display:block;color:var(--cream);font-size:1rem}
+.tabs{display:flex;gap:6px}
+.tabs a,.out{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:none;text-decoration:none;color:var(--cream)}
+.tabs a[aria-current]{background:var(--amber);border-color:var(--amber);color:#1a0d00;font-weight:700}
+.out{border-color:transparent;color:var(--muted);text-decoration:underline;padding:0 6px}
+#v-carte{display:grid;grid-template-rows:minmax(320px,62dvh) auto}
+#map{background:#0c1a26;z-index:0}
+#side{padding:14px 16px 40px}
+@media (min-width:900px){
+  body.open{height:100dvh;display:flex;flex-direction:column}
+  main{flex:1;min-height:0;overflow:auto}
+  #v-carte{height:100%;grid-template:minmax(0,1fr)/minmax(0,1fr) 400px}
+  #side{overflow:auto}
+}
+.leaflet-container{font:inherit}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters button{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--bg2)}
+.filters button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1a0d00;font-weight:700}
+.sum{color:var(--muted);margin:0 0 6px}
+#side h2{margin:22px 0 8px}
+.list{list-style:none;margin:0;padding:0}
+.row{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:56px;padding:10px 8px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.row:hover,.row.on{background:#15302f}
+.row span{flex:1;min-width:0}
+.row b{display:block;line-height:1.35}
+.row small{display:block;color:var(--muted);font-size:.86rem}
+.no{flex:none;display:grid;place-content:center;width:28px;height:28px;border-radius:50%;font-weight:700;font-size:.85rem;font-style:normal}
+.pt{flex:none;font-weight:700;font-size:.95rem;min-width:40px;text-align:center;border-radius:6px;padding:3px 6px;font-style:normal}
+.p3{background:#2f6fd6;color:#fff}.p1{background:#2fbf6a;color:#06210f}.m1{background:#f6c94a;color:#1a0d00}.m2{background:#c22a1c;color:#fff}
+.pin{display:grid;place-content:center;border-radius:50%;font-weight:700;font-size:.8rem;border:2px solid #fff;box-shadow:0 1px 5px #000a}
+.pin.on{outline:4px solid var(--amber);z-index:9999!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg2);color:var(--cream)}
+.leaflet-popup-content{margin:14px 16px;font-size:.95rem;line-height:1.45}
+.leaflet-popup-content b{display:block;font-size:1.05rem;line-height:1.35;margin:0 0 8px}
+.leaflet-popup-content p{margin:8px 0 0}
+.leaflet-container a.leaflet-popup-close-button{color:var(--cream);width:32px;height:32px;line-height:30px}
+.pop small{color:var(--muted);font-size:.88rem}
+/* readme */
+#v-readme{max-width:820px;margin:0 auto;padding:26px 16px 60px}
+#v-readme h2{margin:36px 0 10px}
+#v-readme p{max-width:66ch}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rules li{display:flex;gap:12px;align-items:baseline}
+.todo li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<section id="lock">
+  <img src="../ssz-logo.webp" alt="Streetboard Shit Show" width="640" height="575">
+  <h1>Backoffice</h1>
+  <form id="form">
+    <label>Mot de passe<input id="mdp" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required></label>
+    <label class="keep"><input id="keep" type="checkbox" checked>Rester connecté sur cet appareil</label>
+    <button class="go" id="go">Entrer</button>
+    <p id="err" role="alert"></p>
+  </form>
+  <a href="../">Retour au jeu</a>
+</section>
+
+<header class="top" id="top" hidden>
+  <img src="../ssz-logo.webp" alt="" width="640" height="575">
+  <p><b id="titre"></b><span id="sous"></span></p>
+  <nav class="tabs" aria-label="Backoffice"><a href="#carte">Carte</a><a href="#readme">Readme</a></nav>
+  <button class="out" id="out" type="button">Quitter</button>
+</header>
+<main id="app" hidden>
+  <section id="v-carte">
+    <div id="map" aria-label="Marseille vue du dessus"></div>
+    <div id="side">
+      <div class="filters" id="filters" role="group" aria-label="Filtrer les défis"></div>
+      <p class="sum" id="sum"></p>
+      <div id="list"></div>
+    </div>
+  </section>
+  <section id="v-readme" hidden></section>
+</main>
+
+<script src="../archive/vendor/leaflet.js"></script>
+<script>
+(function(){
+  // Le contenu est chiffré dans contenu.json (AES-GCM, clé dérivée du mot de passe) : voir chiffrer.mjs.
+  var $=function(id){return document.getElementById(id)},KEY='ssz-admin',D;
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[\s-]+/g,'-')}
+  function bytes(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+  function store(v){try{v===null?localStorage.removeItem(KEY):v===undefined||localStorage.setItem(KEY,v);return localStorage.getItem(KEY)}catch(e){return null}}
+
+  async function ouvrir(mdp){
+    var r=await fetch('contenu.json',{cache:'no-cache'});if(!r.ok)throw new Error('reseau');
+    var f=await r.json(),s=crypto.subtle;
+    var base=await s.importKey('raw',new TextEncoder().encode(norm(mdp)),'PBKDF2',false,['deriveKey']);
+    var cle=await s.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(f.sel),iterations:f.tours},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await s.decrypt({name:'AES-GCM',iv:bytes(f.iv)},cle,bytes(f.data))))}
+
+  async function entrer(mdp,auto){
+    $('go').disabled=true;$('go').textContent='Ouverture…';$('err').textContent='';
+    try{D=await ouvrir(mdp)}
+    catch(e){
+      var faux=e&&e.name==='OperationError';
+      if(faux&&auto)store(null);
+      $('err').textContent=!faux?'Impossible de charger le contenu. Vérifie ta connexion et réessaie.':auto?'Le mot de passe a changé. Entre le nouveau.':'Mauvais mot de passe.';
+      $('go').disabled=false;$('go').textContent='Entrer';if(!auto)$('mdp').select();return}
+    if(!auto&&$('keep').checked)store(mdp);
+    $('lock').hidden=true;$('top').hidden=$('app').hidden=false;document.body.classList.add('open');demarrer()}
+  $('form').addEventListener('submit',function(e){e.preventDefault();entrer($('mdp').value,false)});
+  $('out').onclick=function(){store(null);location.reload()};
+  var deja=store();if(deja)entrer(deja,true);
+
+  // ---- once unlocked
+  var CARD={'3':'p3','1':'p1','-1':'m1','-2':'m2'},type='',map,marks={},lines,sel=null;
+  function sign(n){return (n>0?'+':'')+n}
+  function badge(n){return el('i','pt '+CARD[n],sign(n))}
+  function lieu(d){return D.lieux[d.lieu].nom+(d.propose?' (lieu proposé)':'')}
+  function visibles(){return D.defis.filter(function(d){return !type||d.type===type})}
+
+  function demarrer(){
+    $('titre').textContent=D.titre;$('sous').textContent=D.sous;
+    [''].concat(Object.keys(D.types)).forEach(function(t){
+      var b=el('button','',t?D.types[t]:'Tout');b.type='button';b.setAttribute('aria-pressed',String(t===type));
+      b.onclick=function(){type=t;sel=null;[].forEach.call($('filters').children,function(x){x.setAttribute('aria-pressed',String(x===b))});map.closePopup();liste();pins()};
+      $('filters').append(b)});
+    readme();liste();addEventListener('hashchange',go);go()}
+
+  function liste(){
+    var l=visibles(),box=$('list');box.textContent='';
+    $('sum').textContent=l.length+' défis, '+l.reduce(function(s,d){return s+d.pts},0)+' points à prendre. Bleu : +3, vert : +1.';
+    Object.keys(D.types).forEach(function(t){
+      var k=l.filter(function(d){return d.type===t});if(!k.length)return;
+      var ul=el('ul','list');
+      k.forEach(function(d){
+        var li=el('li'),b=el('button','row'),s=el('span');b.type='button';b.id='d'+d.n;
+        s.append(el('b','',d.titre),el('small','',lieu(d)));
+        b.append(el('i','no '+CARD[d.pts],d.n),s,badge(d.pts));
+        b.onclick=function(){choisir(d,true)};li.append(b);ul.append(li)});
+      box.append(el('h2','',D.types[t]),ul)});
+    if(!type&&D.aPreciser.length)box.append(el('h2','','Pas encore sur la carte'),precis())}
+  function precis(){
+    var ul=el('ul','todo');
+    D.aPreciser.forEach(function(x){var li=el('li');li.append(el('b','','« '+x[0]+' »'),' '+x[1]);ul.append(li)});return ul}
+
+  // ---- map
+  function carte(){
+    if(map){map.invalidateSize();return}
+    // satellite picture shipped with the page: still there when the IGN tiles do not load
+    var B=[[43.2435,5.30],[43.362,5.46]];
+    map=L.map('map',{minZoom:11,maxZoom:19,maxBounds:L.latLngBounds(B).pad(.15),zoomSnap:.25});
+    L.imageOverlay('marseille.webp',B,{pane:'tilePane',attribution:'Copernicus Sentinel 2026'}).addTo(map);
+    L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{minZoom:14,maxZoom:19,attribution:'© <a href="https://geoservices.ign.fr/">IGN</a>'}).addTo(map);
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');lines=L.layerGroup().addTo(map);
+    cadrer();map.on('zoomend resize',pins);pins()}
+  function cadrer(){map.fitBounds(L.latLngBounds(D.defis.map(function(d){var p=D.lieux[d.lieu];return [p.lat,p.lng]})),{paddingTopLeft:[24,24],paddingBottomRight:[24,40]})}
+
+  // one pin per challenge: pins that overlap push each other away, a line leads back to the real place
+  function pins(){
+    Object.keys(marks).forEach(function(n){marks[n].remove()});marks={};lines.clearLayers();
+    var R=matchMedia('(max-width:899px)').matches?24:28,GAP=R+3;
+    var P=visibles().map(function(d,i){
+      var g=D.lieux[d.lieu],o=map.latLngToLayerPoint([g.lat,g.lng]);
+      return {d:d,o:o,x:o.x+Math.cos(i*2.4)*2,y:o.y+Math.sin(i*2.4)*2}});
+    for(var t=0;t<300;t++){
+      var bouge=false;
+      for(var i=0;i<P.length;i++)for(var j=i+1;j<P.length;j++){
+        var a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,q=Math.hypot(dx,dy)||.01;
+        if(q<GAP){var m=(GAP-q)/2/q;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m;bouge=true}}
+      if(!bouge)break}
+    P.forEach(function(p){
+      var ll=map.layerPointToLatLng([p.x,p.y]),d=p.d;
+      if(Math.hypot(p.x-p.o.x,p.y-p.o.y)>R/2){
+        var o=map.layerPointToLatLng(p.o);
+        L.polyline([o,ll],{color:'#fff',weight:1.5,opacity:.8,interactive:false}).addTo(lines);
+        L.circleMarker(o,{radius:3,color:'#fff',weight:1,fillColor:'#fcb301',fillOpacity:1,interactive:false}).addTo(lines)}
+      marks[d.n]=L.marker(ll,{title:d.titre+' ('+sign(d.pts)+')',icon:L.divIcon({className:'pin '+CARD[d.pts]+(d===sel?' on':''),html:String(d.n),iconSize:[R,R]})})
+        .addTo(map).on('click',function(){choisir(d,false)})})}
+
+  function choisir(d,bouger){
+    sel=d;var g=D.lieux[d.lieu],box=el('div','pop');
+    if(bouger){
+      if(innerWidth<900)$('map').scrollIntoView({block:'start'});
+      map.setView([g.lat,g.lng],Math.max(map.getZoom(),15),{animate:false})}
+    pins();
+    [].forEach.call(document.querySelectorAll('.row'),function(r){r.classList.toggle('on',r.id==='d'+d.n)});
+    if(!bouger&&innerWidth>=900)$('d'+d.n).scrollIntoView({block:'nearest'});
+    box.append(el('b','',d.titre),badge(d.pts),' ',el('small','',lieu(d)));if(d.note)box.append(el('p','',d.note));
+    L.popup({offset:[0,-8],maxWidth:260}).setLatLng(marks[d.n].getLatLng()).setContent(box).openOn(map)}
+
+  // ---- readme
+  function readme(){
+    var v=$('v-readme'),n=D.defis.length,r=el('ul','rules');
+    v.append(el('h1','',D.titre),el('p','',D.sous+'. '+n+' défis à se partager : '+Object.keys(D.types).map(function(t){return D.defis.filter(function(d){return d.type===t}).length+' dans « '+D.types[t]+' »'}).join(', ')+'. Les points et les lieux marqués « proposé » sont à valider entre nous.'));
+    D.regles.forEach(function(x){var li=el('li');li.append(badge(+x[0]),el('span','',x[1]));r.append(li)});
+    v.append(el('h2','','Les points'),r);
+    Object.keys(D.types).forEach(function(t){
+      var ul=el('ul','list');
+      D.defis.filter(function(d){return d.type===t}).forEach(function(d){
+        var li=el('li'),b=el('button','row'),s=el('span');b.type='button';
+        s.append(el('b','',d.titre),el('small','',d.note),el('small','',lieu(d)));
+        b.append(el('i','no '+CARD[d.pts],d.n),s,badge(d.pts));
+        b.onclick=function(){if(type)$('filters').firstChild.click();location.hash='carte/'+d.n};li.append(b);ul.append(li)});
+      v.append(el('h2','',D.types[t]),ul)});
+    if(D.aPreciser.length)v.append(el('h2','','À préciser'),precis())}
+
+  function go(){
+    var h=location.hash.slice(1).split('/'),v=h[0]==='readme'?'readme':'carte';
+    $('v-carte').hidden=v!=='carte';$('v-readme').hidden=v!=='readme';
+    [].forEach.call(document.querySelectorAll('.tabs a'),function(a){if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    scrollTo(0,0);$('app').scrollTop=0;
+    if(v==='carte'){carte();var d=D.defis[h[1]-1];if(d)choisir(d,true)}}
+})();
+</script>
+</body>
+</html>
